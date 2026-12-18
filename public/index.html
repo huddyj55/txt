@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="txt">
+  <title>txt</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Login / sign up -->
+  <section id="auth" class="auth hidden">
+    <div class="auth-card">
+      <img src="/logo.png" alt="" class="auth-logo">
+      <h1>txt</h1>
+      <p class="muted">Text your friends. Privately.</p>
+      <div class="tabs">
+        <button class="tab active" data-mode="login" type="button">Log in</button>
+        <button class="tab" data-mode="signup" type="button">Sign up</button>
+      </div>
+      <form id="auth-form" autocomplete="on">
+        <label class="signup-only">Your name
+          <input name="displayName" maxlength="40" placeholder="What friends see" autocomplete="name">
+        </label>
+        <label>Username
+          <input name="username" required maxlength="20" placeholder="username" autocomplete="username" autocapitalize="off" spellcheck="false">
+        </label>
+        <label>Password
+          <input name="password" type="password" required minlength="8" placeholder="8+ characters" autocomplete="current-password">
+        </label>
+        <p id="auth-error" class="error"></p>
+        <button class="btn primary wide" type="submit" id="auth-submit">Log in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="app" class="app hidden">
+    <aside class="sidebar">
+      <header class="side-head">
+        <div class="brand"><img src="/logo.png" alt=""><span>txt</span></div>
+        <div class="head-actions">
+          <button class="icon-btn" id="btn-friends" title="Friends" aria-label="Friends">
+            <svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 1c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4Zm-8 0c-.3 0-.7 0-1.1.1A4.8 4.8 0 0 1 9 17v2H1v-2c0-2.2 4.4-3.3 7-4Z"/></svg>
+            <span class="badge hidden" id="friends-badge"></span>
+          </button>
+          <button class="icon-btn" id="btn-new" title="New chat" aria-label="New chat">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4Z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-profile" title="Profile" aria-label="Profile">
+            <span class="avatar sm" id="my-avatar"></span>
+          </button>
+        </div>
+      </header>
+      <div class="search-wrap"><input id="chat-search" placeholder="Search chats" type="search"></div>
+      <ul id="chat-list" class="chat-list"></ul>
+      <div id="empty-chats" class="empty hidden">
+        <p>No chats yet.</p>
+        <p class="muted">Add a friend, then start a chat.</p>
+        <button class="btn primary" id="empty-add">Add friends</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="no-chat" class="no-chat">
+        <img src="/logo.png" alt="">
+        <p>Pick a chat or start a new one.</p>
+      </div>
+      <div id="chat-view" class="chat-view hidden">
+        <header class="chat-head">
+          <button class="icon-btn back" id="btn-back" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12Z"/></svg>
+          </button>
+          <span class="avatar" id="chat-avatar"></span>
+          <div class="chat-title">
+            <h2 id="chat-name"></h2>
+            <p id="chat-sub" class="muted"></p>
+          </div>
+          <button class="icon-btn" id="btn-chat-menu" aria-label="Chat options">
+            <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0-2-2 2 2 0 0 0 2 2Zm0 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2Zm0 6a2 2 0 1 0 2 2 2 2 0 0 0-2-2Z"/></svg>
+          </button>
+          <div id="chat-menu" class="menu hidden">
+            <button id="menu-rename">Rename group</button>
+            <button id="menu-members">See members</button>
+            <button id="menu-leave" class="danger">Leave chat</button>
+          </div>
+        </header>
+        <div id="messages" class="messages"></div>
+        <div id="typing" class="typing"></div>
+        <form id="composer" class="composer">
+          <textarea id="msg-input" rows="1" maxlength="2000" placeholder="Text message" enterkeyhint="send"></textarea>
+          <button class="send" type="submit" aria-label="Send">
+            <img src="/logo.png" alt="">
+          </button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button class="icon-btn" id="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12Z"/></svg>
+        </button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

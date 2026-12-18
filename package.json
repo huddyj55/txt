@@ -1,0 +1,17 @@
+{
+  "name": "txt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "txt - a private texting app with accounts, friends and multiple chats.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
