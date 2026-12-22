@@ -22,12 +22,16 @@ Then open http://localhost:3000. Make an account, have a friend make one, add ea
 
 To use it from your phone on the same Wi-Fi, open `http://<your-computer's-IP>:3000` on the phone.
 
-## Putting it online
+## Putting it online (Railway)
 
-To text friends anywhere, host it on a service that runs Node apps (for example Render, Railway or Fly.io):
+1. Sign in at https://railway.com with your GitHub account.
+2. **New Project** → **Deploy from GitHub repo** → pick `txt`.
+3. Open the service → **Settings** → **Networking** → **Generate Domain**. That is your app's web address.
+4. Right-click the service on the canvas → **Attach volume**, with mount path `/data`.
+5. Service → **Variables** → add `DATA_DIR` = `/data`.
 
-- Start command: `npm start`
-- Set `SECURE_COOKIE=true` when the site uses https.
-- Set `DATA_DIR` to a persistent disk folder so accounts and messages are kept between restarts.
+Step 4 and 5 keep accounts and messages saved when the app restarts. Without them, everything is wiped on each redeploy.
 
-All data lives in one SQLite file: `data/txt.db`.
+Every push to GitHub redeploys the app automatically.
+
+All data lives in one SQLite file: `tecst.db` in `DATA_DIR` (default `data/`).

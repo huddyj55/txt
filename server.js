@@ -104,9 +104,9 @@ function userFromToken(token) {
     JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`).get(sha256(token), now());
   return row ? { id: row.id, username: row.username, displayName: row.display_name } : null;
 }
-function setSessionCookie(res, token) {
+function setSessionCookie(req, res, token) {
   const parts = [`txt_session=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${SESSION_DAYS * 86400}`];
-  if (SECURE_COOKIE) parts.push('Secure');
+  if (SECURE_COOKIE || req.secure) parts.push('Secure');
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
@@ -161,6 +161,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.disable('x-powered-by');
+// Hosting sites (Railway, Render, ...) put one proxy in front of the app.
+app.set('trust proxy', 1);
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -196,7 +198,7 @@ app.post('/api/signup', (req, res) => {
   const { hash, salt } = hashPassword(password);
   const r = db.prepare('INSERT INTO users (username, display_name, pass_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)')
     .run(username, displayName, hash, salt, now());
-  setSessionCookie(res, createSession(Number(r.lastInsertRowid)));
+  setSessionCookie(req, res, createSession(Number(r.lastInsertRowid)));
   res.json({ user: { id: Number(r.lastInsertRowid), username, displayName } });
 });
 
@@ -207,7 +209,7 @@ app.post('/api/login', (req, res) => {
     return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
   if (!user || !checkPassword(password, user)) return res.status(401).json({ error: 'Wrong username or password.' });
-  setSessionCookie(res, createSession(user.id));
+  setSessionCookie(req, res, createSession(user.id));
   res.json({ user: publicUser(user) });
 });
 
